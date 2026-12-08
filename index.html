@@ -69,7 +69,16 @@
           <summary aria-label="Open system menu">System</summary>
           <div class="system-menu-panel">
             <button class="system-item" id="editBtn">Edit Atlas</button>
-            <button class="system-item" id="themeBtn" aria-label="Toggle night mode">Night</button>
+            <label class="appearance-setting" for="themeBtn">Appearance
+              <select id="themeBtn">
+                <option value="day">Day</option>
+                <option value="night">Night</option>
+                <option value="sandstone">Sandstone</option>
+                <option value="amber">Amber Glass</option>
+                <option value="smoke">Smoke Glass</option>
+                <option value="evergreen">Evergreen</option>
+              </select>
+            </label>
             <button class="system-item" id="lockBtn" aria-label="Lock Atlas now">Lock</button>
             <button class="system-item" id="exportBtn">Export data</button>
             <label class="system-item" for="importFile">Import data</label>
