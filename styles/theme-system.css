@@ -218,3 +218,146 @@ body[data-theme="night"] .overlay,body[data-theme="night"] .atlas-note-editor-ba
 .lock-screen:before{display:none!important}
 
 @media(max-width:700px){.atlas-network-minimap{width:142px!important;height:90px!important}.atlas-capture-choice-grid{grid-template-columns:1fr!important}.atlas-capture-choice:nth-child(odd){border-right:0!important}}
+
+/* Appearance palettes retain Atlas's existing light and dark component rules. */
+body[data-theme="day"]{
+  --atlas-canvas:#e1eaf3;
+  --atlas-surface:#f6f9fd;
+  --atlas-surface-raised:#fff;
+  --atlas-surface-muted:#dbe6f0;
+  --atlas-text:#1b3045;
+  --atlas-text-muted:#4c6176;
+  --atlas-border:#8ca4ba;
+  --atlas-border-strong:#65839e;
+  --atlas-accent:#226995;
+  --atlas-accent-strong:#17547c;
+  --atlas-select-bg:#f6f9fd;
+  --atlas-select-bg-hover:#dbe6f0;
+}
+body[data-theme="night"]{
+  --atlas-canvas:#10192a;
+  --atlas-surface:#19263a;
+  --atlas-surface-raised:#203249;
+  --atlas-surface-muted:#152033;
+  --atlas-text:#edf3fc;
+  --atlas-text-muted:#aebed1;
+  --atlas-border:#435a74;
+  --atlas-border-strong:#607f9e;
+  --atlas-accent:#87bdff;
+  --atlas-accent-strong:#b0d6ff;
+  --atlas-select-bg:#19263a;
+  --atlas-select-bg-hover:#203249;
+}
+body[data-appearance="sandstone"]{
+  --atlas-canvas:#ecdfcf;
+  --atlas-surface:#fff6e8;
+  --atlas-surface-raised:#fffaf0;
+  --atlas-surface-muted:#eaddcc;
+  --atlas-text:#392b24;
+  --atlas-text-muted:#6b5445;
+  --atlas-border:#ae8f75;
+  --atlas-border-strong:#86664e;
+  --atlas-accent:#9b4a32;
+  --atlas-accent-strong:#763820;
+  --atlas-select-bg:#fff6e8;
+  --atlas-select-bg-hover:#eaddcc;
+}
+body[data-appearance="evergreen"]{
+  --atlas-canvas:#112821;
+  --atlas-surface:#19382d;
+  --atlas-surface-raised:#234638;
+  --atlas-surface-muted:#142f26;
+  --atlas-text:#eff6ed;
+  --atlas-text-muted:#b4cbbd;
+  --atlas-border:#4b7360;
+  --atlas-border-strong:#6c9981;
+  --atlas-accent:#9fd6a8;
+  --atlas-accent-strong:#c5efb8;
+  --atlas-select-bg:#19382d;
+  --atlas-select-bg-hover:#234638;
+}
+body[data-appearance]{
+  --atlas-pane:color-mix(in srgb,var(--atlas-surface) 66%,transparent);
+  --atlas-pane-raised:color-mix(in srgb,var(--atlas-surface-raised) 82%,transparent);
+  --atlas-pane-header:color-mix(in srgb,var(--atlas-surface-muted) 55%,transparent);
+  --atlas-field-glass:var(--atlas-pane-raised);
+  --atlas-control-glass:var(--atlas-pane);
+  --atlas-menu-glass:var(--atlas-surface-raised);
+  --atlas-float-glass:color-mix(in srgb,var(--atlas-surface-raised) 94%,transparent);
+  --atlas-float-head:var(--atlas-pane-header);
+  --atlas-select-text:var(--atlas-text);
+  background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--atlas-accent) 15%,transparent),transparent 58%),var(--atlas-canvas)!important;
+}
+.appearance-setting{
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:10px;
+  padding:5px 8px;
+  color:var(--atlas-text);
+  font-size:12px;
+}
+.appearance-setting select{min-height:36px;padding:4px 8px;border-radius:6px}
+
+/* Sandstone pairs a soft backdrop with crisp, opaque panels. */
+body[data-appearance="sandstone"]{
+  --atlas-pane:#fdf9f2;
+  --atlas-pane-raised:#fffdf8;
+  --atlas-pane-header:#ece1d3;
+  --atlas-float-glass:#fffdf8;
+  --atlas-field-glass:#fffdf8;
+  background:
+    radial-gradient(ellipse at 76% 14%,#c6a487,transparent 55%),
+    radial-gradient(ellipse at 92% 94%,#95755e,transparent 55%),
+    linear-gradient(125deg,#d8cfc5,#b8a490)!important;
+}
+body[data-appearance="sandstone"] :is(.atlas-widget,.network-stage,.utility-pane,.panel,.modal,.atlas-note-editor-sheet,.atlas-vnote-sheet){
+  border-radius:3px!important;
+  border-color:color-mix(in srgb,var(--atlas-border) 65%,transparent)!important;
+}
+
+body[data-appearance="amber"]{
+  --atlas-canvas:#281a1d;
+  --atlas-surface:#3f2824;
+  --atlas-surface-raised:#50342d;
+  --atlas-surface-muted:#332322;
+  --atlas-text:#fff4e9;
+  --atlas-text-muted:#eacdbb;
+  --atlas-border:#b07c64;
+  --atlas-border-strong:#d39a77;
+  --atlas-accent:#ffc698;
+  --atlas-accent-strong:#ffdec1;
+  --atlas-select-bg:#50342d;
+  --atlas-select-bg-hover:#624137;
+  background:
+    radial-gradient(ellipse at 5% -10%,#bd7849,transparent 65%),
+    radial-gradient(ellipse at 75% 18%,#a9563c,transparent 61%),
+    radial-gradient(ellipse at 53% 100%,#17141b,transparent 66%),
+    linear-gradient(150deg,#805037,#302025 84%)!important;
+}
+body[data-appearance="smoke"]{
+  --atlas-canvas:#1a1b1d;
+  --atlas-surface:#242527;
+  --atlas-surface-raised:#303134;
+  --atlas-surface-muted:#1c1d20;
+  --atlas-text:#f5f5f4;
+  --atlas-text-muted:#c9c9c8;
+  --atlas-border:#85868a;
+  --atlas-border-strong:#a4a5a9;
+  --atlas-accent:#e1e1e2;
+  --atlas-accent-strong:#fff;
+  --atlas-select-bg:#303134;
+  --atlas-select-bg-hover:#46474b;
+  background:
+    radial-gradient(ellipse at 52% 88%,#121315 22%,transparent 66%),
+    radial-gradient(ellipse at 29% -10%,#a0a19e,transparent 57%),
+    radial-gradient(ellipse at 105% 22%,#707276,transparent 43%),
+    linear-gradient(150deg,#414244,#151618 85%)!important;
+}
+body:is([data-appearance="amber"],[data-appearance="smoke"]){
+  --atlas-pane:color-mix(in srgb,var(--atlas-surface) 79%,transparent);
+  --atlas-pane-raised:color-mix(in srgb,var(--atlas-surface-raised) 88%,transparent);
+  --atlas-pane-header:color-mix(in srgb,var(--atlas-surface-raised) 50%,transparent);
+  --atlas-float-glass:color-mix(in srgb,var(--atlas-surface-raised) 92%,transparent);
+  --surface-3:var(--atlas-surface-raised)!important;
+}
