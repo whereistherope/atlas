@@ -703,3 +703,25 @@ body.tool-dragging[data-snap-target="top"] .tool-snap-hint{display:block;left:8p
   .page-chrono{white-space:normal;gap:3px 6px}.chrono-row{gap:5px}.chrono-separator{display:none}
   .command-btn{padding:0 7px!important}.system-menu>summary{min-width:68px!important;padding:0 6px!important}.context-menu>summary{min-width:78px!important}
 }
+
+.system-menu-panel .appearance-setting{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:3px 11px;
+  color:var(--muted);
+  font:650 9.5px/1 ui-monospace,Menlo,Consolas,monospace;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+}
+.system-menu-panel .appearance-setting select{
+  min-width:108px;
+  min-height:36px;
+  padding:4px 6px;
+  border:1px solid var(--line);
+  border-radius:4px;
+  background:var(--atlas-select-bg,var(--surface-2));
+  color:var(--ink);
+  font:inherit;
+}

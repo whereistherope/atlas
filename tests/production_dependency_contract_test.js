@@ -60,14 +60,14 @@ for(const asset of production){
   assert(shell.includes(asset),`production asset is not available offline: ${asset}`);
 }
 
-assert.deepStrictEqual(staticAssets.styles.filter(isLocal),[
+assert.deepStrictEqual(staticAssets.styles.filter(isLocal).map(asset=>asset.split('?')[0]),[
   './styles/tokens.css',
   './styles/app.css',
   './styles/widgets.css',
   './styles/map.css'
 ],'static stylesheet order is a production compatibility contract');
 
-assert.deepStrictEqual(staticAssets.scripts.filter(isLocal),[
+assert.deepStrictEqual(staticAssets.scripts.filter(isLocal).map(asset=>asset.split('?')[0]),[
   './js/db.js',
   './js/auth.js',
   './js/cloud-config.js',
