@@ -734,3 +734,16 @@ body.tool-dragging[data-snap-target="top"] .tool-snap-hint{display:block;left:8p
 }
 .appearance-background input{width:100%;max-width:210px}
 .appearance-background [role="status"]{color:var(--muted)}
+
+[data-todo-order] .quick-todo{grid-template-columns:auto minmax(0,1fr) auto;align-items:center;padding:3px 0}
+[data-todo-order] .quick-todo label{display:flex;align-items:flex-start;gap:7px;min-width:0;overflow-wrap:anywhere}
+[data-todo-order] .quick-todo .todo-grip{
+  display:flex;align-items:center;gap:4px;min-height:32px;
+  padding:0 5px;cursor:grab;touch-action:none;user-select:none;
+  font-variant-numeric:tabular-nums;
+}
+[data-todo-order] .todo-grip:active{cursor:grabbing}
+.todo-grip b{font-size:10px}
+.todo-grip i{font-style:normal}
+.todo-drop-before{box-shadow:inset 0 2px var(--accent)}
+.todo-drop-after{box-shadow:inset 0 -2px var(--accent)}

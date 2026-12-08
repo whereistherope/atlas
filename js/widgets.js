@@ -20,7 +20,80 @@ function moveWidget(id,zone){if(!ATLAS_WIDGETS[id])return;ensureWidgetSettings()
 function widgetPositionMenu(id){const z=widgetCfg(id).zone;return `<details class="widget-position"><summary>${z==='float'?'Dock':'Position'}</summary><div class="widget-position-panel">${[['top','Top'],['left','Left'],['right','Right'],['bottom','Bottom'],['float','Float']].map(([v,t])=>`<button type="button" data-widget-move="${id}" data-zone="${v}" class="${z===v?'active':''}">${t}</button>`).join('')}</div></details>`}
 function widgetShell(id,body,meta=''){const c=widgetCfg(id),w=ATLAS_WIDGETS[id],float=c.zone==='float',pos=state.settings.widgetFloat[id]||{x:40,y:100};return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident"><strong>${w.title}</strong><span>${meta||w.code} · ${esc(activeProfile().name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`}
 function scratchWidget(){return widgetShell('scratch',`<textarea class="scratch-area" id="widgetScratch" placeholder="Fast, unstructured thinking…">${esc(activeScratch())}</textarea><div class="utility-help">Autosaves locally. Commit when it becomes worth keeping.</div><div class="utility-actions-row"><button type="button" data-widget-action="commit-scratch">Commit to Inbox</button><button type="button" data-widget-action="clear-scratch">Clear</button></div>`)}
-function todoWidget(){const todos=profileQuickTodos();return widgetShell('todo',`<div class="quick-add"><input id="widgetTodoInput" type="text" placeholder="Add a quick task…"><button type="button" data-widget-action="add-todo">Add</button></div><div class="quick-list">${todos.length?todos.map(t=>`<label class="quick-todo ${t.done?'done':''}"><input type="checkbox" data-widget-todo="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span><button type="button" data-widget-delete-todo="${t.id}">×</button></label>`).join(''):'<div class="widget-empty">No quick tasks.</div>'}</div>`)}
+const todoOrderKey='atlas.widget.todo-order.v1';
+let todoOrder={};
+try{todoOrder=JSON.parse(localStorage.getItem(todoOrderKey))||{}}catch(_){}
+
+function orderedWidgetTodos(profile){
+  const todos=profileQuickTodos(profile), ids=todoOrder[profile];
+  if(!Array.isArray(ids))return todos;
+  const ranks=new Map(ids.map((id,index)=>[id,index]));
+  return todos.sort((a,b)=>(ranks.get(a.id)??-1)-(ranks.get(b.id)??-1));
+}
+function todoWidget(options={}){
+  const profile=options.profileId||state.settings.activeProfile||'me';
+  const todos=orderedWidgetTodos(profile);
+  const rows=todos.map((todo,index)=>`
+    <div class="quick-todo ${todo.done?'done':''}" data-todo-row="${esc(todo.id)}" role="listitem">
+      <button type="button" class="todo-grip" data-todo-grip aria-label="Reorder ${esc(todo.text)}" aria-keyshortcuts="ArrowUp ArrowDown"><b data-todo-number>${index+1}</b> <i aria-hidden="true">⠿</i></button>
+      <label><input type="checkbox" data-widget-todo="${esc(todo.id)}" ${todo.done?'checked':''}><span>${esc(todo.text)}</span></label>
+      <button type="button" data-widget-delete-todo="${esc(todo.id)}" aria-label="Delete task">×</button>
+    </div>`).join('');
+  return widgetShell('todo',`<div class="quick-add"><input id="widgetTodoInput" type="text" placeholder="Add a quick task…"><button type="button" data-widget-action="add-todo">Add</button></div><div class="quick-list" data-todo-order="${esc(profile)}" role="list">${rows||'<div class="widget-empty">No quick tasks.</div>'}</div>`,'',options);
+}
+
+function moveWidgetTodo(row,target,after){
+  const list=row.parentElement;
+  if(!list?.matches('[data-todo-order]')||target.parentElement!==list||row===target)return;
+  const handle=row.querySelector('[data-todo-grip]');
+  const focused=document.activeElement===handle;
+  target.insertAdjacentElement(after?'afterend':'beforebegin',row);
+  const rows=[...list.querySelectorAll('[data-todo-row]')];
+  const profile=list.dataset.todoOrder;
+  todoOrder[profile]=rows.map((item,index)=>{
+    item.querySelector('[data-todo-number]').textContent=index+1;
+    return item.dataset.todoRow;
+  });
+  try{localStorage.setItem(todoOrderKey,JSON.stringify(todoOrder))}catch(_){}
+  if(focused)handle.focus({preventScroll:true});
+}
+
+let todoDrag=null;
+document.addEventListener('pointerdown',event=>{
+  const grip=event.target.closest('[data-todo-grip]');
+  if(!grip||event.button!==0||todoDrag)return;
+  const row=grip.closest('[data-todo-row]');
+  todoDrag={grip,row,pointer:event.pointerId};
+  grip.setPointerCapture(event.pointerId);
+});
+document.addEventListener('pointermove',event=>{
+  if(todoDrag?.pointer!==event.pointerId)return;
+  const drag=todoDrag;
+  const target=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-todo-row]');
+  drag.target?.classList.remove('todo-drop-before','todo-drop-after');
+  drag.target=null;
+  if(!target||target===drag.row||target.parentElement!==drag.row.parentElement)return;
+  const bounds=target.getBoundingClientRect();
+  drag.target=target;
+  drag.after=event.clientY>bounds.top+bounds.height/2;
+  target.classList.add(drag.after?'todo-drop-after':'todo-drop-before');
+});
+function endTodoDrag(event){
+  if(todoDrag?.pointer!==event.pointerId)return;
+  const {row,target,after}=todoDrag;
+  todoDrag=null;
+  target?.classList.remove('todo-drop-before','todo-drop-after');
+  if(event.type==='pointerup'&&target)moveWidgetTodo(row,target,after);
+}
+for(const event of ['pointerup','pointercancel','lostpointercapture'])document.addEventListener(event,endTodoDrag);
+document.addEventListener('keydown',event=>{
+  const handle=event.target.closest('[data-todo-grip]');
+  if(!handle||!['ArrowUp','ArrowDown'].includes(event.key))return;
+  event.preventDefault();
+  const row=handle.closest('[data-todo-row]'), down=event.key==='ArrowDown';
+  const target=down?row.nextElementSibling:row.previousElementSibling;
+  if(target){moveWidgetTodo(row,target,down);row.scrollIntoView({block:'nearest'});}
+});
 function upcomingWidget(){const events=quickUpcoming(30);return widgetShell('upcoming',`<div class="widget-list">${events.length?events.slice(0,8).map(e=>`<button type="button" class="widget-row" data-calendar-id="${e.id}" style="border:0;background:transparent;color:inherit;text-align:left;width:100%"><i></i><div><strong>${esc(e.title)}${e.entangledId||e.sourceEventId?' ↔':''}</strong><small>${esc(calendarEventDateRangeLabel(e))}${e.startTime?` · ${esc(e.startTime)}`:''}${e.areaId?` · ${esc(areaById(e.areaId)?.code||'')}`:''}</small></div><em>${esc(profileById(e.profile).name)}</em></button>`).join(''):'<div class="widget-empty">Nothing scheduled.</div>'}</div>`,`${events.length} / 30D`)}
 function activeWidget(){const rows=getNext(null);return widgetShell('active',`<div class="widget-list">${rows.length?rows.map(i=>`<div class="widget-row"><i></i><div><strong>${esc(i.name)}</strong><small>${esc(i.meta)}</small></div><em>${esc(i.badge||'OPEN')}</em></div>`).join(''):'<div class="widget-empty">No active moves.</div>'}</div>`,`${rows.length} OPEN`)}
 function milestonesWidget(){const rows=visibleProjects(null).flatMap(p=>(p.milestones||[]).filter(m=>!m.done).map(m=>({m,p}))).slice(0,10);return widgetShell('milestones',`<div class="widget-list">${rows.length?rows.map(({m,p})=>`<div class="widget-row"><i></i><div><strong>${esc(m.title)}</strong><small>${esc(p.code)} · ${esc(p.title)}</small></div><em>${m.current?'CURRENT':'OPEN'}</em></div>`).join(''):'<div class="widget-empty">No open milestones.</div>'}</div>`,`${rows.length} OPEN`)}

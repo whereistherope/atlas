@@ -31,7 +31,7 @@ function renderTabs(){
 
 function utilityPaneTitle(tab){return tab==='todo'?'Quick To-do':tab==='upcoming'?'Upcoming':'Scratch'}
 function activeScratch(){const pid=state.settings.activeProfile||'me';return state.scratch?.[pid]||''}
-function profileQuickTodos(){const pid=state.settings.activeProfile||'me';return (state.quickTodos||[]).filter(t=>(t.profile||'me')===pid).sort((a,b)=>Number(a.done)-Number(b.done)||b.createdAt-a.createdAt)}
+function profileQuickTodos(pid=state.settings.activeProfile||'me'){return (state.quickTodos||[]).filter(t=>(t.profile||'me')===pid).sort((a,b)=>Number(a.done)-Number(b.done)||b.createdAt-a.createdAt)}
 function quickUpcoming(days=14){const pid=state.settings.activeProfile||'me',today=todayKey(),until=new Date();until.setDate(until.getDate()+days);const max=until.toLocaleDateString('en-CA');return (state.calendar||[]).filter(e=>(e.profile||'me')===pid&&calendarEventRangeOverlaps(e,today,max)).sort((a,b)=>`${a.date} ${a.startTime||'99:99'}`.localeCompare(`${b.date} ${b.startTime||'99:99'}`)).slice(0,12)}
 function applyToolPanePlacement(){
   const pane=document.getElementById('utilityPane'),open=!!(state.settings.sidePane||'');if(!pane)return;
