@@ -142,10 +142,11 @@ async function verifyNormalUpcoming(page){
 
 async function verifyAppearance(page){
   await page.evaluate(()=>{
+    document.body.classList.remove('atlas-locked');
     document.getElementById('lockScreen')?.style.setProperty('display','none','important');
     document.querySelector('.auth-overlay')?.style.setProperty('display','none','important');
   });
-  await page.locator('#systemMenu').evaluate(menu=>{menu.open=true});
+  await page.locator('#systemMenu > summary').click();
   const picker=page.locator('#appearanceSelect');
   await picker.click();
   const expected=['day','night','sandstone','amber','smoke','evergreen'];
