@@ -725,3 +725,12 @@ body.tool-dragging[data-snap-target="top"] .tool-snap-hint{display:block;left:8p
   color:var(--ink);
   font:inherit;
 }
+
+.system-menu-panel .appearance-background:not([hidden]){
+  display:grid;
+  gap:7px;
+  padding:8px 11px;
+  font-size:12px;
+}
+.appearance-background input{width:100%;max-width:210px}
+.appearance-background [role="status"]{color:var(--muted)}

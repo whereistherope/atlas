@@ -152,3 +152,87 @@ async function handleEditorAction(b){const a=b.dataset.edAction;
 
 
 /* Atlas 0.11.1 · Widget workspace + branch list + dual clocks */
+
+// Keep image bytes in this browser, outside Atlas workspace state and cloud sync.
+const appearanceImageKey='atlas.appearance.image.v1';
+const appearanceControls=document.getElementById('appearanceBackground');
+const appearanceFile=document.getElementById('appearanceImage');
+const appearanceRemove=document.getElementById('appearanceRemove');
+const appearanceStatus=document.getElementById('appearanceStatus');
+let appearanceImage=null;
+try {
+  const saved=JSON.parse(localStorage.getItem(appearanceImageKey));
+  if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(saved?.image||'')&&Number.isFinite(saved.hue))appearanceImage=saved;
+} catch (_) {}
+
+function applyAppearanceBackground(theme){
+  const custom=theme==='custom';
+  appearanceControls.hidden=!custom;
+  appearanceRemove.hidden=!appearanceImage;
+  const image=custom&&appearanceImage;
+  document.body.classList.toggle('atlas-photo-background',Boolean(image));
+  if(image){
+    document.body.style.setProperty('--atlas-photo',`url("${image.image}")`);
+    document.body.style.setProperty('--atlas-photo-hue',String(image.hue));
+  }else{
+    document.body.style.removeProperty('--atlas-photo');
+    document.body.style.removeProperty('--atlas-photo-hue');
+  }
+}
+
+function backgroundHue(image){
+  const canvas=document.createElement('canvas');
+  canvas.width=canvas.height=24;
+  const ctx=canvas.getContext('2d');
+  ctx.drawImage(image,0,0,24,24);
+  const pixels=ctx.getImageData(0,0,24,24).data;
+  const buckets=Array(12).fill(0);
+  for(let i=0;i<pixels.length;i+=4){
+    const [r,g,b]=[pixels[i],pixels[i+1],pixels[i+2]];
+    const max=Math.max(r,g,b),delta=max-Math.min(r,g,b);
+    if(delta<16||max<35||pixels[i+3]<128)continue;
+    const sector=max===r?(g-b)/delta:max===g?2+(b-r)/delta:4+(r-g)/delta;
+    const bucket=Math.floor(((sector+6)%6)*2);
+    buckets[bucket]+=delta;
+  }
+  const strongest=Math.max(...buckets);
+  return strongest?30*buckets.indexOf(strongest)+15:215;
+}
+
+appearanceFile.addEventListener('change',async ()=>{
+  const file=appearanceFile.files[0];
+  if(!file)return;
+  appearanceFile.disabled=appearanceRemove.disabled=true;
+  appearanceStatus.textContent='Preparing image…';
+  const url=URL.createObjectURL(file);
+  try{
+    const image=new Image();
+    image.src=url;
+    await image.decode();
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,1920/Math.max(image.naturalWidth,image.naturalHeight));
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    const ctx=canvas.getContext('2d',{alpha:false});
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    const next={image:canvas.toDataURL('image/jpeg',.78),hue:backgroundHue(image)};
+    localStorage.setItem(appearanceImageKey,JSON.stringify(next));
+    appearanceImage=next;
+    applyTheme();
+    appearanceStatus.textContent='Background saved on this device.';
+  }catch(_){
+    appearanceStatus.textContent='Could not save this image. Try a smaller JPEG, PNG, or WebP.';
+  }finally{
+    URL.revokeObjectURL(url);
+    appearanceFile.value='';
+    appearanceFile.disabled=appearanceRemove.disabled=false;
+  }
+});
+appearanceRemove.addEventListener('click',()=>{
+  try{
+    localStorage.removeItem(appearanceImageKey);
+    appearanceImage=null;
+    applyTheme();
+    appearanceStatus.textContent='Background removed.';
+  }catch(_){appearanceStatus.textContent='Could not remove the background.'}
+});
