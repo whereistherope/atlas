@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./atlas-192.png" />
 
 <link rel="stylesheet" href="./styles/tokens.css" />
-<link rel="stylesheet" href="./styles/app.css?v=0169r77" />
+<link rel="stylesheet" href="./styles/app.css?v=0169r78" />
 <link rel="stylesheet" href="./styles/widgets.css" />
 <link rel="stylesheet" href="./styles/map.css" />
 
@@ -77,8 +77,15 @@
                 <option value="amber">Amber Glass</option>
                 <option value="smoke">Smoke Glass</option>
                 <option value="evergreen">Evergreen</option>
+                <option value="custom">Custom Glass</option>
               </select>
             </label>
+            <div class="appearance-background" id="appearanceBackground" hidden>
+              <label for="appearanceImage">Background image</label>
+              <input id="appearanceImage" type="file" accept="image/*" />
+              <button type="button" id="appearanceRemove" hidden>Remove image</button>
+              <span id="appearanceStatus" role="status"></span>
+            </div>
             <button class="system-item" id="lockBtn" aria-label="Lock Atlas now">Lock</button>
             <button class="system-item" id="exportBtn">Export data</button>
             <label class="system-item" for="importFile">Import data</label>
@@ -161,7 +168,7 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="./js/db.js?v=0169r77" defer></script>
+<script src="./js/db.js?v=0169r78" defer></script>
 <script src="./js/auth.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0" defer></script>
 <script src="./js/cloud-config.js" defer></script>
@@ -170,12 +177,12 @@
 <script src="./js/app.js" defer></script>
 <script src="./js/cloud-restore.js" defer></script>
 <script src="./js/relay.js" defer></script>
-<script src="./js/relay-transport.js?v=0169r77" defer></script>
+<script src="./js/relay-transport.js?v=0169r78" defer></script>
 <script src="./js/calendar.js" defer></script>
 <script src="./js/map.js" defer></script>
-<script src="./js/ui.js?v=0169r77" defer></script>
-<script src="./js/widgets.js?v=0169r77" defer></script>
-<script src="./js/bootstrap.js?v=0169r77" defer></script>
+<script src="./js/ui.js?v=0169r78" defer></script>
+<script src="./js/widgets.js?v=0169r78" defer></script>
+<script src="./js/bootstrap.js?v=0169r78" defer></script>
 
 
 

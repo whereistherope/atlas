@@ -324,7 +324,7 @@ body[data-appearance="amber"]{
     radial-gradient(ellipse at 53% 100%,#17141b,transparent 66%),
     linear-gradient(150deg,#805037,#302025 84%)!important;
 }
-body[data-appearance="smoke"]{
+body:is([data-appearance="smoke"],[data-appearance="custom"]){
   --atlas-canvas:#1a1b1d;
   --atlas-surface:#242527;
   --atlas-surface-raised:#303134;
@@ -343,10 +343,31 @@ body[data-appearance="smoke"]{
     radial-gradient(ellipse at 105% 22%,#707276,transparent 43%),
     linear-gradient(150deg,#414244,#151618 85%)!important;
 }
-body:is([data-appearance="amber"],[data-appearance="smoke"]){
+body:is([data-appearance="amber"],[data-appearance="smoke"],[data-appearance="custom"]){
   --atlas-pane:color-mix(in srgb,var(--atlas-surface) 79%,transparent);
   --atlas-pane-raised:color-mix(in srgb,var(--atlas-surface-raised) 88%,transparent);
   --atlas-pane-header:color-mix(in srgb,var(--atlas-surface-raised) 50%,transparent);
   --atlas-float-glass:color-mix(in srgb,var(--atlas-surface-raised) 92%,transparent);
   --surface-3:var(--atlas-surface-raised)!important;
+}
+
+body[data-appearance="custom"].atlas-photo-background{
+  --atlas-surface:hsl(var(--atlas-photo-hue) 19% 12%);
+  --atlas-surface-raised:hsl(var(--atlas-photo-hue) 20% 17%);
+  --atlas-surface-muted:hsl(var(--atlas-photo-hue) 16% 10%);
+  --atlas-border:hsl(var(--atlas-photo-hue) 22% 52%);
+  --atlas-accent:hsl(var(--atlas-photo-hue) 69% 77%);
+  --atlas-accent-strong:hsl(var(--atlas-photo-hue) 80% 87%);
+  --atlas-select-bg:var(--atlas-surface-raised);
+  --atlas-select-bg-hover:var(--atlas-surface);
+  --atlas-pane:color-mix(in srgb,var(--atlas-surface) 79%,transparent);
+  background:
+    linear-gradient(170deg,hsl(var(--atlas-photo-hue) 24% 9% / .26),#12121885),
+    var(--atlas-photo) center / cover no-repeat,
+    var(--atlas-canvas)!important;
+  background-attachment:fixed!important;
+}
+body.atlas-photo-background :is(.atlas-widget:not(.widget-floating),.network-stage,.utility-pane){
+  backdrop-filter:blur(9px)!important;
+  -webkit-backdrop-filter:blur(9px)!important;
 }

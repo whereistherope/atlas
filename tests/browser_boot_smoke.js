@@ -149,16 +149,28 @@ async function verifyAppearance(page){
   await page.locator('#systemMenu > summary').click();
   const picker=page.locator('#appearanceSelect');
   await picker.click();
-  const expected=['day','night','sandstone','amber','smoke','evergreen'];
+  const expected=['day','night','sandstone','amber','smoke','evergreen','custom'];
   const options=await picker.locator('option').evaluateAll(items=>items.map(item=>item.value));
   if(options.join()!==expected.join())throw new Error('Appearance options disappeared after opening the picker.');
   for(const appearance of expected){
     await picker.selectOption(appearance);
     await page.waitForFunction(value=>document.body.dataset.appearance===value,appearance);
   }
+  await page.locator('#appearanceImage').setInputFiles({
+    name:'blue.svg',mimeType:'image/svg+xml',
+    buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#0055cc"/></svg>')
+  });
+  await page.waitForFunction(()=>document.body.classList.contains('atlas-photo-background'));
+  const hue=await page.evaluate(()=>Number(document.body.style.getPropertyValue('--atlas-photo-hue')));
+  if(hue<195||hue>255)throw new Error('Custom Glass did not extract a blue accent.');
+  await picker.selectOption('night');
+  await page.waitForFunction(()=>!document.body.classList.contains('atlas-photo-background'));
+  await picker.selectOption('custom');
   await page.evaluate(()=>save());
   await page.reload({waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>document.body.dataset.appearance==='evergreen');
+  await page.waitForFunction(()=>document.body.dataset.appearance==='custom'&&document.body.classList.contains('atlas-photo-background'));
+  await page.locator('#appearanceRemove').evaluate(button=>button.click());
+  await page.waitForFunction(()=>!document.body.classList.contains('atlas-photo-background'));
 }
 
 async function verifyMobileCalendar(page){

@@ -248,14 +248,15 @@ function makeNodeCode(name){
 }
 function normaliseAreaCodes(s){(s.areas||[]).forEach(a=>{const c=String(a.code||'').toUpperCase().replace(/[^A-Z0-9]/g,'');a.code=(c.length>=3&&c.length<=5)?c:makeNodeCode(a.name)});return s}
 function normalizeTheme(theme){
-  return ['day','night','sandstone','evergreen','amber','smoke'].includes(theme)?theme:'day';
+  return ['day','night','sandstone','evergreen','amber','smoke','custom'].includes(theme)?theme:'day';
 }
 function applyTheme(){
   const theme=normalizeTheme(state?.settings?.theme);
   document.body.dataset.appearance=theme;
-  document.body.dataset.theme=['night','evergreen','amber','smoke'].includes(theme)?'night':'day';
+  document.body.dataset.theme=['night','evergreen','amber','smoke','custom'].includes(theme)?'night':'day';
   const select=document.getElementById('appearanceSelect');
   if(select)select.value=theme;
+  if(typeof applyAppearanceBackground==='function')applyAppearanceBackground(theme);
 }
 function profileStarterAreas(profileId,kind='person'){
   if(profileId==='alyssa')return[
