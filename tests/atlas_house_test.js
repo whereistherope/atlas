@@ -28,8 +28,8 @@ const server=read('js/home-server-widget.js');
 const weather=read('js/weather-widget.js');
 const weatherSource=read('js/header-weather.js');
 
-assert.match(boot,/const BUILD='0169r78'/,'r78 build marker missing');
-assert.match(sw,/atlas-shell-0\.16\.9-r78/,'r78 service-worker cache missing');
+assert.match(boot,/const BUILD='0169r79'/,'r79 build marker missing');
+assert.match(sw,/atlas-shell-0\.16\.9-r79/,'r79 service-worker cache missing');
 assert.doesNotMatch(boot,/atlasSimpleLoader|bootProgress|finishBootProgress/,'visible boot loader must stay removed');
 assert.match(boot,/function preloadScript\(src\)/,'parallel preload helper missing');
 for(const asset of ['./js/widget-context.js','./js/house-calendar-visuals.js','./js/list-widget.js','./js/home-server-widget.js','./js/weather-widget.js','./js/house.js','./styles/weather-widget.css','./styles/house.css']){
@@ -145,7 +145,7 @@ assert.match(css,/\.house-atlas-board \.widget-body\{overflow:hidden!important;m
 assert.match(css,/body\.atlas-house-view\{overflow:hidden\}/,'Landscape House surface must not page-scroll');
 assert.match(css,/height:calc\(100dvh - 120px\)/,'House board must size to the visible landscape viewport');
 assert.match(css,/\.house-calendar\{min-height:292px\}/,'House Calendar must reserve full-month height');
-assert.match(context,/todoWidget=function\(options=/,'profile-aware real To-do widget missing');
+assert.match(require('fs').readFileSync('js/widgets.js','utf8'),/function todoWidget\(options=/,'profile-aware real To-do widget missing');
 assert.match(context,/upcomingWidget=function\(options=/,'profile-aware real Upcoming widget missing');
 assert.match(context,/calendarWidget=function\(options=/,'profile-aware real Calendar widget missing');
 assert.match(list,/ATLAS_WIDGETS\.list=/,'List must be a first-class Atlas widget');

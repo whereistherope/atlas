@@ -4,7 +4,6 @@
   if(typeof widgetShell!=='function'||typeof renderWidget!=='function')return;
 
   const baseWidgetShell=widgetShell;
-  const baseTodoWidget=todoWidget;
   const baseUpcomingWidget=upcomingWidget;
   const baseCalendarWidget=calendarWidget;
   const baseRenderWidget=renderWidget;
@@ -21,12 +20,6 @@
     const profileId=options?.profileId;if(!profileId)return baseWidgetShell(id,body,meta);
     const c=widgetCfg(id),w=ATLAS_WIDGETS[id],float=c.zone==='float',pos=state.settings.widgetFloat[id]||{x:40,y:100};
     return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" data-widget-profile="${esc(profileId)}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident"><strong>${w.title}</strong><span>${meta||w.code} · ${esc(profileById(profileId).name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`;
-  };
-
-  todoWidget=function(options={}){
-    const profileId=options?.profileId;if(!profileId)return baseTodoWidget();
-    const todos=(state.quickTodos||[]).filter(todo=>(todo.profile||'me')===profileId).sort((a,b)=>Number(a.done)-Number(b.done)||Number(b.createdAt||0)-Number(a.createdAt||0));
-    return widgetShell('todo',`<div class="quick-add"><input id="widgetTodoInput" type="text" placeholder="Add a quick task…"><button type="button" data-widget-action="add-todo">Add</button></div><div class="quick-list">${todos.length?todos.map(t=>`<label class="quick-todo ${t.done?'done':''}"><input type="checkbox" data-widget-todo="${t.id}" ${t.done?'checked':''}><span>${esc(t.text)}</span><button type="button" data-widget-delete-todo="${t.id}">×</button></label>`).join(''):'<div class="widget-empty">No quick tasks.</div>'}</div>`,'',options);
   };
 
   upcomingWidget=function(options={}){

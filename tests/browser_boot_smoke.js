@@ -102,6 +102,34 @@ async function verifyHouse(page){
   await page.fill('#atlasHouseBoard [data-list-item-input]','unsaved list item');
   await page.evaluate(()=>AtlasHouse.render());
   await page.waitForFunction(()=>{const input=document.querySelector('#atlasHouseBoard [data-list-item-input]');return input&&input.value==='unsaved list item'&&document.activeElement===input},null,{timeout:3000});
+  await page.evaluate(()=>{
+    document.body.classList.remove('atlas-locked');
+    document.getElementById('lockScreen')?.style.setProperty('display','none','important');
+    document.activeElement?.blur();
+    state.quickTodos.unshift(
+      {id:'smoke-todo-first',profile:'us',text:'First',done:false,createdAt:2},
+      {id:'smoke-todo-second',profile:'us',text:'Second',done:false,createdAt:1}
+    );
+    AtlasHouse.render();
+  });
+  const first=page.locator('[data-todo-row="smoke-todo-first"] [data-todo-grip]');
+  const second=page.locator('[data-todo-row="smoke-todo-second"]');
+  await first.scrollIntoViewIfNeeded();
+  const from=await first.boundingBox(),to=await second.boundingBox();
+  const x=from.x+from.width/2,y=from.y+from.height/2,end=to.y+to.height-3;
+  const touch=await page.context().newCDPSession(page);
+  await touch.send('Emulation.setTouchEmulationEnabled',{enabled:true});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:end}]});
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.waitForFunction(()=>document.querySelector('[data-todo-order="us"] [data-todo-row]')?.dataset.todoRow==='smoke-todo-second');
+  await page.evaluate(()=>AtlasHouse.render());
+  if(await first.locator('[data-todo-number]').textContent()!=='2')throw new Error('To-do drag order did not survive rerender.');
+  await first.press('ArrowUp');
+  if(await first.locator('[data-todo-number]').textContent()!=='1')throw new Error('To-do keyboard order or numbering did not update.');
+  const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('atlas.widget.todo-order.v1')));
+  if(saved.us?.[0]!=='smoke-todo-first'||saved.me)throw new Error('To-do order did not save to the House profile.');
+
 }
 
 async function verifyNormalUpcoming(page){
