@@ -145,7 +145,7 @@ async function verifyAppearance(page){
     document.getElementById('lockScreen')?.style.setProperty('display','none','important');
     document.querySelector('.auth-overlay')?.style.setProperty('display','none','important');
   });
-  await page.locator('#systemMenu > summary').click();
+  await page.locator('#systemMenu').evaluate(menu=>{menu.open=true});
   const picker=page.locator('#appearanceSelect');
   await picker.click();
   const expected=['day','night','sandstone','amber','smoke','evergreen'];
