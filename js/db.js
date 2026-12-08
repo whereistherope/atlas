@@ -254,7 +254,7 @@ function applyTheme(){
   const theme=normalizeTheme(state?.settings?.theme);
   document.body.dataset.appearance=theme;
   document.body.dataset.theme=['night','evergreen','amber','smoke'].includes(theme)?'night':'day';
-  const select=document.getElementById('themeBtn');
+  const select=document.getElementById('appearanceSelect');
   if(select)select.value=theme;
 }
 function profileStarterAreas(profileId,kind='person'){

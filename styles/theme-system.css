@@ -288,17 +288,6 @@ body[data-appearance]{
   --atlas-select-text:var(--atlas-text);
   background:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--atlas-accent) 15%,transparent),transparent 58%),var(--atlas-canvas)!important;
 }
-.appearance-setting{
-  display:grid;
-  grid-template-columns:1fr auto;
-  align-items:center;
-  gap:10px;
-  padding:5px 8px;
-  color:var(--atlas-text);
-  font-size:12px;
-}
-.appearance-setting select{min-height:36px;padding:4px 8px;border-radius:6px}
-
 /* Sandstone pairs a soft backdrop with crisp, opaque panels. */
 body[data-appearance="sandstone"]{
   --atlas-pane:#fdf9f2;

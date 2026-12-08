@@ -140,6 +140,27 @@ async function verifyNormalUpcoming(page){
   await page.selectOption('[data-upcoming-filter]','all');
 }
 
+async function verifyAppearance(page){
+  await page.evaluate(()=>{
+    document.body.classList.remove('atlas-locked');
+    document.getElementById('lockScreen')?.style.setProperty('display','none','important');
+    document.querySelector('.auth-overlay')?.style.setProperty('display','none','important');
+  });
+  await page.locator('#systemMenu > summary').click();
+  const picker=page.locator('#appearanceSelect');
+  await picker.click();
+  const expected=['day','night','sandstone','amber','smoke','evergreen'];
+  const options=await picker.locator('option').evaluateAll(items=>items.map(item=>item.value));
+  if(options.join()!==expected.join())throw new Error('Appearance options disappeared after opening the picker.');
+  for(const appearance of expected){
+    await picker.selectOption(appearance);
+    await page.waitForFunction(value=>document.body.dataset.appearance===value,appearance);
+  }
+  await page.evaluate(()=>save());
+  await page.reload({waitUntil:'domcontentloaded'});
+  await page.waitForFunction(()=>document.body.dataset.appearance==='evergreen');
+}
+
 async function verifyMobileCalendar(page){
   await page.evaluate(()=>{
     const lock=document.getElementById('lockScreen');if(lock)lock.setAttribute('style','display:none!important;pointer-events:none!important;visibility:hidden!important');
@@ -194,7 +215,7 @@ async function verifyTouchWidgetDrag(page){
   console.log('Browser smoke server: '+base);
   const browser=await chromium.launch({headless:true});
   try{
-    await checkPage(browser,base+'/', 'Atlas root',verifyNormalUpcoming);
+    await checkPage(browser,base+'/', 'Atlas root',async page=>{await verifyNormalUpcoming(page);await verifyAppearance(page)});
     await checkPage(browser,base+'/?view=house','Atlas House',verifyHouse,{viewport:{width:1440,height:900}});
     await checkPage(browser,base+'/', 'Atlas mobile calendar',verifyMobileCalendar,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await checkPage(browser,base+'/', 'Atlas touch widget drag',verifyTouchWidgetDrag,{viewport:{width:390,height:844},isMobile:true,hasTouch:true});
