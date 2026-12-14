@@ -58,7 +58,7 @@ assert(backup.includes("'date','endDate','startTime'"),'manual cloud backup must
 assert(restore.includes("'date','endDate','startTime'"),'manual cloud restore must preserve endDate');
 assert(db.includes('DATA_VERSION=9'),'multi-day calendar requires data version 9');
 assert(db.includes('if(from<9)'),'data version 9 migration missing');
-assert(bootstrap.includes("const BUILD='0169r81'"),'calendar return-trip release build must be r81');
-assert(sw.includes("atlas-shell-0.16.9-r81"),'service worker cache must match r81');
+assert(bootstrap.includes("const BUILD='0169r82'"),'calendar return-trip release build must be r82');
+assert(sw.includes("atlas-shell-0.16.9-r82"),'service worker cache must match r82');
 
 console.log('Atlas multi-day calendar contracts: PASS');
