@@ -41,31 +41,35 @@ body[data-theme="night"] .entangle-row{background:color-mix(in srgb,var(--green)
   padding:5px 8px;
   border-radius:8px;
   color:var(--atlas-text);
-  border:1px solid color-mix(in srgb,var(--atlas-border) 35%,transparent);
+  border:1px solid color-mix(in srgb,var(--atlas-border) 23%,transparent);
   background:
-    linear-gradient(135deg,rgba(255,255,255,.12),transparent 52%),
-    color-mix(in srgb,var(--atlas-surface) 53%,transparent);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.20),0 3px 10px rgba(0,0,0,.045);
+    linear-gradient(135deg,rgba(255,255,255,.055),transparent 52%),
+    color-mix(in srgb,var(--atlas-surface) 38%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 3px 10px rgba(0,0,0,.045);
   -webkit-backdrop-filter:blur(16px) saturate(145%);
   backdrop-filter:blur(16px) saturate(145%);
 }
 body.atlas-photo-background .page-chrono .chrono-row{
-  background:linear-gradient(135deg,rgba(255,255,255,.09),transparent 55%),var(--atlas-pane);
+  background:linear-gradient(135deg,rgba(255,255,255,.05),transparent 55%),var(--atlas-pane);
 }
-.page-chrono .chrono-row :is(span,strong,time){color:inherit;font-weight:500}
-.page-chrono .chrono-row strong{font-size:21px;letter-spacing:-.055em;line-height:1}
+.page-chrono .chrono-row :is(span,strong,time){color:inherit;font-weight:400;opacity:.74}
+.page-chrono .chrono-row strong{opacity:.85;font-size:21px;letter-spacing:-.055em;line-height:1}
 .page-chrono .chrono-row time{font-size:10px;white-space:nowrap}
 .page-chrono .chrono-weather{grid-template-columns:auto 1fr;gap:9px}
 .page-chrono .chrono-weather span{display:block}
 .weather-now{display:grid;gap:3px}
 .page-chrono .weather-now strong{font-size:30px}
 .weather-range{display:grid;gap:4px}
-.weather-scale{display:flex;height:22px;gap:4px}
+.weather-scale{display:flex;height:18px;gap:4px;opacity:.53}
 .weather-scale::before,.weather-scale::after{content:"";border-radius:4px}
 .weather-scale::before{width:var(--temperature-position,65%);background:linear-gradient(100deg,var(--atlas-text) 32%,var(--atlas-text-muted))}
 .weather-scale::after{flex:1;background:color-mix(in srgb,#cf591b 78%,var(--atlas-accent))}
 .weather-extremes{display:flex;align-items:center;justify-content:space-between;gap:3px;white-space:nowrap}
 .page-chrono .weather-extremes time{font-size:9px;text-transform:capitalize}
+body.atlas-photo-background .page-chrono .chrono-row :is(span,strong,time){opacity:.92}
+@media(prefers-contrast:more){
+  .topbar .page-chrono .chrono-row :is(span,strong,time,.weather-scale){opacity:1!important}
+}
 @media(max-width:680px){
   .shell .topbar{grid-template-areas:"brand status" "actions actions"!important}
   .topbar .page-chrono{grid-template-columns:repeat(2,minmax(0,1fr));max-width:360px;gap:4px}
