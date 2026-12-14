@@ -181,7 +181,7 @@ async function verifyAppearance(page){
     await page.setViewportSize({width,height:viewport.height});
     const fits=await page.locator('.page-chrono').evaluate(strip=>
       strip.getBoundingClientRect().right<=innerWidth+1&&
-      [...strip.querySelectorAll('.chrono-row')].every(row=>row.scrollWidth<=row.clientWidth+1));
+      [...strip.querySelectorAll('.chrono-row')].every(row=>row.scrollWidth<=row.clientWidth+1&&row.scrollHeight<=row.clientHeight+1&&row.offsetHeight===document.getElementById("captureBtn").offsetHeight));
     if(!fits)throw new Error('Weather or clock overflow at '+width);
   }
   await page.setViewportSize(viewport);
