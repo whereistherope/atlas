@@ -4,7 +4,7 @@
   const CACHE_KEY='atlas_melbourne_weather_v1';
   const REFRESH_MS=15*60*1000;
   const MAX_STALE_MS=6*60*60*1000;
-  const URL='https://api.open-meteo.com/v1/forecast?latitude=-37.8136&longitude=144.9631&current=temperature_2m,weather_code&timezone=Australia%2FMelbourne';
+  const URL='https://api.open-meteo.com/v1/forecast?latitude=-37.8136&longitude=144.9631&current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&forecast_days=1&timezone=Australia%2FMelbourne';
 
   const labelFor=code=>{
     code=Number(code);
@@ -38,9 +38,13 @@
     host.setAttribute('aria-label','Melbourne weather, Melbourne time and UTC time');
     const weather=document.createElement('div');
     weather.className='chrono-row chrono-weather';weather.id='atlasWeather';
-    weather.innerHTML='<span>WX</span><strong id="weatherTemp">--°</strong><time id="weatherCondition">MEL</time>';
-    const divider=document.createElement('span');divider.className='chrono-separator chrono-weather-separator';divider.setAttribute('aria-hidden','true');divider.textContent='|';
-    const first=host.firstElementChild;host.insertBefore(weather,first);host.insertBefore(divider,first);
+    weather.innerHTML=`
+      <div class="weather-now"><span>Temperature</span><strong id="weatherTemp">–°</strong></div>
+      <div class="weather-range">
+        <div class="weather-scale" aria-hidden="true"></div>
+        <div class="weather-extremes"><span id="weatherLow">L. –°</span><time id="weatherCondition">MEL</time><span id="weatherHigh">H. –°</span></div>
+      </div>`;
+    const first=host.firstElementChild;host.insertBefore(weather,first);
   }
 
   function readCache(){
@@ -52,20 +56,30 @@
     mount();const temp=document.getElementById('weatherTemp'),condition=document.getElementById('weatherCondition');if(!temp||!condition)return;
     temp.textContent=`${Math.round(Number(value.temperature))}°`;
     condition.textContent=labelFor(value.code);
-    const host=document.getElementById('atlasWeather');if(host)host.dataset.stale=stale?'true':'false';
+    const host=document.getElementById('atlasWeather');
+    host.dataset.stale=String(stale);
+    const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'Australia/Melbourne'}).format(new Date());
+    const valid=value.day===today&&Number.isFinite(value.low)&&Number.isFinite(value.high);
+    document.getElementById('weatherLow').textContent=valid?`L. ${Math.round(value.low)}°`:'L. –°';
+    document.getElementById('weatherHigh').textContent=valid?`H. ${Math.round(value.high)}°`:'H. –°';
+    const position=valid&&value.high>value.low?(value.temperature-value.low)/(value.high-value.low):.65;
+    host.style.setProperty('--temperature-position',Math.min(94,Math.max(6,position*100))+'%');
     try{root.dispatchEvent(new CustomEvent('atlasweather',{detail:{...value,label:labelFor(value.code),icon:iconFor(value.code),stale:!!stale}}))}catch(_){}
   }
 
   async function refresh(force=false){
     mount();const cached=readCache(),age=cached?Date.now()-Number(cached.at):Infinity;
     if(cached&&age<=MAX_STALE_MS)paint(cached,{stale:age>REFRESH_MS});
-    if(!force&&cached&&age<REFRESH_MS)return cached;
+    if(!force&&cached?.day&&age<REFRESH_MS)return cached;
     if(typeof navigator!=='undefined'&&navigator.onLine===false)return cached;
     try{
       const response=await fetch(URL,{cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('weather unavailable');
       const payload=await response.json(),current=payload?.current,temperature=Number(current?.temperature_2m),code=Number(current?.weather_code);
       if(!Number.isFinite(temperature)||!Number.isFinite(code))throw new Error('weather unavailable');
-      const value={temperature,code,at:Date.now()};writeCache(value);paint(value);return value;
+      const daily=payload.daily;
+      const value={temperature,code,at:Date.now(),day:daily?.time?.[0],
+        low:daily?.temperature_2m_min?.[0],high:daily?.temperature_2m_max?.[0]};
+      writeCache(value);paint(value);return value;
     }catch(_){if(cached)paint(cached,{stale:true});return cached}
   }
 
