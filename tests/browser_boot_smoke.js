@@ -169,6 +169,23 @@ async function verifyNormalUpcoming(page){
 }
 
 async function verifyAppearance(page){
+  await page.route('https://api.open-meteo.com/**',route=>route.fulfill({json:{
+    current:{temperature_2m:24,weather_code:1},
+    daily:{time:[new Date().toLocaleDateString('sv-SE',{timeZone:'Australia/Melbourne'})],temperature_2m_min:[18],temperature_2m_max:[29]}
+  }}));
+  await page.evaluate(()=>AtlasHeaderWeather.refresh(true));
+  const readings=await page.locator('#weatherTemp,#weatherLow,#weatherHigh').allTextContents();
+  if(readings.join()!=='24°,L. 18°,H. 29°')throw new Error('Incorrect temperature range '+readings);
+  const viewport=page.viewportSize();
+  for(const width of [390,768,1280]){
+    await page.setViewportSize({width,height:viewport.height});
+    const fits=await page.locator('.page-chrono').evaluate(strip=>
+      strip.getBoundingClientRect().right<=innerWidth+1&&
+      [...strip.querySelectorAll('.chrono-row')].every(row=>row.scrollWidth<=row.clientWidth+1));
+    if(!fits)throw new Error('Weather or clock overflow at '+width);
+  }
+  await page.setViewportSize(viewport);
+
   await page.evaluate(()=>{
     document.body.classList.remove('atlas-locked');
     document.getElementById('lockScreen')?.style.setProperty('display','none','important');
