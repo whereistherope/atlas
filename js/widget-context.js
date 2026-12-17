@@ -19,7 +19,7 @@
   widgetShell=function(id,body,meta='',options={}){
     const profileId=options?.profileId;if(!profileId)return baseWidgetShell(id,body,meta);
     const c=widgetCfg(id),w=ATLAS_WIDGETS[id],float=c.zone==='float',pos=state.settings.widgetFloat[id]||{x:40,y:100};
-    return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" data-widget-profile="${esc(profileId)}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident"><strong>${w.title}</strong><span>${meta||w.code} · ${esc(profileById(profileId).name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`;
+    return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" data-widget-profile="${esc(profileId)}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident">${widgetMark(id)}<strong>${w.title}</strong><span>${meta||w.code} · ${esc(profileById(profileId).name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`;
   };
 
   upcomingWidget=function(options={}){

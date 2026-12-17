@@ -18,7 +18,20 @@ function toggleWidget(id){if(!ATLAS_WIDGETS[id])return;ensureWidgetSettings();co
 function closeWidget(id){if(!ATLAS_WIDGETS[id])return;widgetCfg(id).open=false;save();renderTabs();renderHome()}
 function moveWidget(id,zone){if(!ATLAS_WIDGETS[id])return;ensureWidgetSettings();const old=widgetCfg(id).zone;widgetCfg(id).zone=zone;widgetCfg(id).open=true;widgetCfg(id).order=widgetZoneItems(zone).length;setZoneOrder(old);setZoneOrder(zone);if(zone==='float'&&!state.settings.widgetFloat[id])state.settings.widgetFloat[id]={x:Math.max(16,window.innerWidth-410),y:92};save();renderTabs();renderHome()}
 function widgetPositionMenu(id){const z=widgetCfg(id).zone;return `<details class="widget-position"><summary>${z==='float'?'Dock':'Position'}</summary><div class="widget-position-panel">${[['top','Top'],['left','Left'],['right','Right'],['bottom','Bottom'],['float','Float']].map(([v,t])=>`<button type="button" data-widget-move="${id}" data-zone="${v}" class="${z===v?'active':''}">${t}</button>`).join('')}</div></details>`}
-function widgetShell(id,body,meta=''){const c=widgetCfg(id),w=ATLAS_WIDGETS[id],float=c.zone==='float',pos=state.settings.widgetFloat[id]||{x:40,y:100};return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident"><strong>${w.title}</strong><span>${meta||w.code} · ${esc(activeProfile().name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`}
+function widgetMark(id){
+  const paths={
+    scratch:'M3 13l1-4 7-7 3 3-7 7zM9 4l3 3',
+    todo:'M2 4l2 2 3-4M9 5h5M2 11l2 2 3-4M9 12h5',
+    upcoming:'M8 2a6 6 0 1 0 .01 0M8 5v3l3 1',
+    calendar:'M2 4h12v10H2zM2 7h12M5 2v3m6-3v3',
+    active:'M1 8h4l2-6 3 12 2-6h3',milestones:'M3 14V2h10l-3 3 3 3H3',
+    projects:'M2 13V3h5l2 2h5v8z',notes:'M3 2h10v9l-3 3H3zM6 6h4M6 9h3',
+    log:'M2 4l4 4-4 4M8 12h6',relay:'M2 5h12l-3-3M14 11H2l3 3',
+    sync:'M2 7a6 6 0 0 1 11-2M13 2v3h-3M14 9a6 6 0 0 1-11 2M3 14v-3h3'
+  };
+  return `<svg class="widget-mark" aria-hidden="true" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[id]||'M2 2h12v12H2zM2 6h12'}"/></svg>`;
+}
+function widgetShell(id,body,meta=''){const c=widgetCfg(id),w=ATLAS_WIDGETS[id],float=c.zone==='float',pos=state.settings.widgetFloat[id]||{x:40,y:100};return `<section class="atlas-widget ${float?'widget-floating':''}" data-widget="${id}" data-zone="${c.zone}" ${float?`style="left:${Math.round(pos.x)}px;top:${Math.round(pos.y)}px"`:''}><header class="widget-head" data-widget-drag="${id}"><div class="widget-ident">${widgetMark(id)}<strong>${w.title}</strong><span>${meta||w.code} · ${esc(activeProfile().name)}</span></div><div class="widget-actions">${widgetPositionMenu(id)}<button type="button" data-widget-close="${id}" aria-label="Close ${w.title}">×</button></div></header><div class="widget-body ${id==='calendar'?'flush':''}">${body}</div></section>`}
 function scratchWidget(){return widgetShell('scratch',`<textarea class="scratch-area" id="widgetScratch" placeholder="Fast, unstructured thinking…">${esc(activeScratch())}</textarea><div class="utility-help">Autosaves locally. Commit when it becomes worth keeping.</div><div class="utility-actions-row"><button type="button" data-widget-action="commit-scratch">Commit to Inbox</button><button type="button" data-widget-action="clear-scratch">Clear</button></div>`)}
 const todoOrderKey='atlas.widget.todo-order.v1';
 let todoOrder={};

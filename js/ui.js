@@ -168,6 +168,7 @@ try {
 function applyAppearanceBackground(theme){
   const custom=theme==='custom';
   appearanceControls.hidden=!custom;
+  document.getElementById('photoDim').hidden=!(custom&&appearanceImage);
   appearanceRemove.hidden=!appearanceImage;
   const image=custom&&appearanceImage;
   document.body.classList.toggle('atlas-photo-background',Boolean(image));
@@ -236,3 +237,51 @@ appearanceRemove.addEventListener('click',()=>{
     appearanceStatus.textContent='Background removed.';
   }catch(_){appearanceStatus.textContent='Could not remove the background.'}
 });
+
+// Device preferences stay separate from synced workspace and lock settings.
+(function setupAppearanceTuning(){
+  const panel=document.getElementById('appearanceTuning');
+  const toggle=document.getElementById('fineTune');
+  const fields=[...panel.querySelectorAll('[name]')];
+  const key='atlas.appearance.tuning.v1';
+  const defaults=Object.fromEntries(fields.map(field=>[field.name,field.value]));
+  function restore(values){
+    for(const field of fields){
+      field.value=values?.[field.name]??defaults[field.name];
+      if(!field.value)field.value=defaults[field.name];
+    }
+    paint();
+  }
+  function paint(){
+    const values=Object.fromEntries(fields.map(field=>[field.name,field.value]));
+    const body=document.body;
+    body.style.setProperty('--glass-opacity',values.opacity+'%');
+    body.style.setProperty('--glass-blur',values.blur+'px');
+    body.style.setProperty('--photo-dim',values.dim+'%');
+    body.dataset.accent=values.accent;
+    body.dataset.spacing=values.spacing;
+    body.dataset.motion=values.motion;
+    return values;
+  }
+  function persist(){
+    const values=paint();
+    const status=document.getElementById('tuningStatus');
+    try{
+      localStorage.setItem(key,JSON.stringify(values));
+      status.textContent='Saved on this device';
+    }catch(_){status.textContent='Preview only · storage unavailable'}
+  }
+  let saved;
+  try{saved=JSON.parse(localStorage.getItem(key))}catch(_){}
+  restore(saved);
+  toggle.addEventListener('click',()=>{
+    panel.hidden=!panel.hidden;
+    toggle.setAttribute('aria-expanded',String(!panel.hidden));
+  });
+  panel.addEventListener('input',paint);
+  panel.addEventListener('change',persist);
+  document.getElementById('resetTuning').addEventListener('click',()=>{
+    restore(defaults);
+    persist();
+  });
+})();

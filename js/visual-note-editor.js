@@ -336,7 +336,6 @@
   root.AtlasMarkdown=Object.freeze({...base,openNote:openVisualNoteEditor,toMarkdown:htmlToMarkdown,version:'0.13.2'});
   try{openNoteEditor=function(i){const n=state.notes[i];if(n)openVisualNoteEditor(n.id)}}catch(_){ }
 
-  const link=document.createElement('link');link.rel='stylesheet';link.href='./styles/visual-note-editor.css?v=0132r1';document.head.appendChild(link);
   root.AtlasVisualNoteEditor=Object.freeze({version:'0.13.2',open:openVisualNoteEditor,toMarkdown:htmlToMarkdown});
   try{if(!sessionStorage.getItem('atlas_visual_editor_ready_0132')){sessionStorage.setItem('atlas_visual_editor_ready_0132','1');setTimeout(()=>root.toast?.('Visual editor ready · v0.13.2'),500)}}catch(_){ }
 })(window);
