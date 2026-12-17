@@ -146,7 +146,6 @@
   document.addEventListener('change',event=>{if(event.target?.id==='aneImageInput'){const file=event.target.files?.[0];event.target.value='';if(file)uploadImage(file)}});
   document.addEventListener('keydown',event=>{if(!document.getElementById('atlasNoteEditor')?.classList.contains('open'))return;if(event.key==='Escape')closeRichNoteEditor();if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='s'){event.preventDefault();saveRichNote()}});
 
-  const link=document.createElement('link');link.rel='stylesheet';link.href='./styles/note-editor.css';document.head.appendChild(link);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',startObserver,{once:true});else startObserver();
   root.AtlasMarkdown=Object.freeze({render:markdownToHtml,openNote:openRichNoteEditor,hydrateImages:hydrateAssetImages});
 })(window);

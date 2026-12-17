@@ -1,0 +1,124 @@
+/* Shared finishes. Keep theme colours and clock metrics independent. */
+body[data-appearance] {
+  --ui-type:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  --instrument:ui-monospace,"SFMono-Regular",Consolas,monospace;
+  --seam:color-mix(in srgb,var(--atlas-border) 38%,transparent);
+  --frost:blur(var(--glass-blur,10px)) saturate(115%);
+  --edge-light:inset 0 1px 0 #ffffff16;
+  --ease-time:150ms;
+}
+body[data-motion="reduce"] { --ease-time:0ms }
+@media(prefers-reduced-motion:reduce){body[data-appearance]{--ease-time:0ms}}
+body[data-accent="sky"] { --tone:204 }
+body[data-accent="jade"] { --tone:162 }
+body[data-accent="copper"] { --tone:24 }
+body[data-appearance][data-accent]:not([data-accent="auto"]) {
+  --atlas-accent:hsl(var(--tone) 56% 34%)!important;
+  --atlas-accent-strong:hsl(var(--tone) 65% 26%)!important;
+}
+body[data-theme="night"][data-accent]:not([data-accent="auto"]) {
+  --atlas-accent:hsl(var(--tone) 57% 72%)!important;
+  --atlas-accent-strong:hsl(var(--tone) 65% 83%)!important;
+}
+body[data-appearance="custom"].atlas-photo-background {
+  background-image:linear-gradient(165deg,color-mix(in srgb,#0c111a var(--photo-dim,30%),transparent),color-mix(in srgb,#0c111a calc(var(--photo-dim,30%) + 18%),transparent)),var(--atlas-photo)!important;
+}
+body[data-appearance] :is(.atlas-widget,.network-stage,.utility-pane) {
+  background:color-mix(in srgb,var(--atlas-surface) var(--glass-opacity,62%),transparent)!important;
+  border:1px solid var(--seam)!important;
+  border-radius:9px!important;
+  box-shadow:var(--edge-light),0 4px 18px #07101a09!important;
+  -webkit-backdrop-filter:var(--frost)!important;
+  backdrop-filter:var(--frost)!important;
+}
+body[data-appearance] :is([class$="-menu-panel"],.system-menu-panel,.widget-position-panel,.atlas-command-shell,.atlas-widget.widget-floating,.prediction-inspector) {
+  background:color-mix(in srgb,var(--atlas-surface-raised) 91%,transparent)!important;
+  border-color:var(--seam)!important;
+  border-radius:9px!important;
+  box-shadow:var(--edge-light),0 12px 34px #060b1429!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  backdrop-filter:blur(16px)!important;
+}
+body[data-appearance] :is(.modal,.atlas-note-editor-sheet,.atlas-vnote-sheet){
+  background:color-mix(in srgb,var(--atlas-surface) 96%,transparent)!important;
+}
+body[data-appearance] .widget-head {
+  border-bottom:1px solid var(--seam)!important;
+  background:linear-gradient(#ffffff08,transparent)!important;
+  border-radius:8px 8px 0 0;
+}
+body[data-appearance] .widget-ident {align-items:center;gap:7px}
+.widget-mark {color:var(--atlas-accent-strong);flex:none}
+body[data-appearance] .widget-ident strong {
+  font:600 10px/1.2 var(--instrument)!important;
+  letter-spacing:.065em;
+  color:var(--atlas-text)!important;
+}
+body[data-appearance] .widget-ident span {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-appearance] .widget-body :is(textarea,.widget-row,.widget-empty,input[type=text]){
+  font-family:var(--ui-type)!important;
+  line-height:1.45;
+}
+body[data-spacing="roomy"] .widget-head {min-height:46px!important;padding-inline:14px!important}
+body[data-spacing="roomy"] .widget-body:not(.flush) {padding:14px!important}
+body[data-spacing="roomy"] .widget-row {padding-block:11px!important}
+@media(hover:hover) and (pointer:fine){
+  .widget-head:not(:hover,:focus-within,:has(details[open])) .widget-actions {opacity:.68}
+}
+.widget-actions {transition:opacity var(--ease-time)}
+body[data-appearance] #network:not(.prediction-mode){
+  background-image:radial-gradient(circle,color-mix(in srgb,var(--atlas-text) 8%,transparent) .65px,transparent .95px),radial-gradient(ellipse at 42% 40%,color-mix(in srgb,var(--atlas-accent) 6%,transparent),transparent 72%)!important;
+  background-size:22px 22px,100% 100%!important;
+}
+#network :is(.node,.edge,.node-disc) {transition:opacity var(--ease-time),stroke var(--ease-time),fill var(--ease-time)!important}
+#network .node:is(:hover,.active) .node-disc {
+  fill:var(--atlas-accent-strong)!important;
+  filter:drop-shadow(0 0 5px var(--atlas-accent));
+}
+#network.has-focus .edge.focus-near {stroke:var(--atlas-accent-strong)!important}
+#network.has-focus .node:not(.focus-near) {opacity:.36!important}
+#systemMenu .system-menu-panel {
+  max-height:min(70vh,calc(100dvh - 160px))!important;
+  overflow:auto!important;
+  overscroll-behavior:contain;
+  min-width:min(248px,80vw)!important;
+}
+#fineTune,#resetTuning {
+  width:100%;padding:9px 12px;text-align:left;
+  font:600 10px/1.3 var(--instrument);text-transform:uppercase;letter-spacing:.055em;
+}
+#fineTune::after {content:'+';float:right}
+#fineTune[aria-expanded=true]::after {content:'−'}
+#appearanceTuning:not([hidden]) {display:grid;gap:10px;padding:10px 12px;border-block:1px solid var(--seam)}
+#appearanceTuning label:not([hidden]) {
+  display:grid;grid-template-columns:1fr 46%;align-items:center;
+  font:500 12px/1.4 var(--ui-type);text-transform:none;letter-spacing:0;
+}
+#appearanceTuning :is(input,select) {width:100%;min-width:0;margin:0;accent-color:var(--atlas-accent-strong);font-size:12px}
+#appearanceTuning input {padding:0;background:none!important}
+#tuningStatus {font:11px var(--ui-type);text-transform:none;color:var(--atlas-text-muted)}
+.lock-screen .atlas-lock-meta strong {font-size:11px;font-variant-numeric:tabular-nums;color:#bdc5c0}
+.lock-screen .atlas-lock-meta span {font-size:9px;color:#98a19b}
+.lock-screen .lock-field input.pin-input {font-size:18px!important;letter-spacing:.56em!important;border-bottom-style:solid!important}
+.lock-screen .lock-field input.pin-input:focus {border-bottom-color:#c1dbce!important}
+#systemMenu :is(#fineTune,#resetTuning) {
+  color:var(--atlas-text)!important;
+  border:0;background:transparent;cursor:pointer;
+}
+#systemMenu :is(#fineTune,#resetTuning):is(:hover,:focus-visible) {
+  background:color-mix(in srgb,var(--atlas-accent) 12%,transparent)!important;
+}
+#appearanceTuning select {
+  border:1px solid var(--atlas-border);
+  border-radius:4px;padding:5px 2px;
+  color:var(--atlas-text)!important;background:var(--atlas-surface)!important;
+}
+@media(max-width:700px){
+  #systemMenu .system-menu-panel {
+    position:fixed!important;
+    inset:50% auto auto 50%!important;
+    transform:translate(-50%,-50%)!important;
+    width:min(320px,92vw)!important;
+    max-height:85dvh!important;
+  }
+}

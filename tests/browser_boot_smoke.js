@@ -206,6 +206,15 @@ async function verifyAppearance(page){
     buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"><rect width="24" height="24" fill="#0055cc"/></svg>')
   });
   await page.waitForFunction(()=>document.body.classList.contains('atlas-photo-background'));
+  await page.locator('#fineTune').click();
+  await page.setViewportSize({width:390,height:844});
+  const menu=await page.locator('#systemMenu .system-menu-panel').boundingBox();
+  if(!menu||menu.x<0||menu.x+menu.width>390)throw new Error('Appearance menu outside mobile viewport');
+  await page.setViewportSize(viewport);
+  await page.locator('#appearanceTuning [name=accent]').selectOption('jade');
+  await page.locator('#appearanceTuning [name=blur]').press('Home');
+  await page.waitForFunction(()=>document.body.style.getPropertyValue('--glass-blur')==='0px');
+  await page.locator('#fineTune').click();
   const hue=await page.evaluate(()=>Number(document.body.style.getPropertyValue('--atlas-photo-hue')));
   if(hue<195||hue>255)throw new Error('Custom Glass did not extract a blue accent.');
   await picker.selectOption('night');
@@ -214,6 +223,9 @@ async function verifyAppearance(page){
   await page.evaluate(()=>save());
   await page.reload({waitUntil:'domcontentloaded'});
   await page.waitForFunction(()=>document.body.dataset.appearance==='custom'&&document.body.classList.contains('atlas-photo-background'));
+  await page.waitForFunction(()=>document.body.dataset.accent==='jade'&&document.body.style.getPropertyValue('--glass-blur')==='0px');
+  await page.locator('#resetTuning').evaluate(button=>button.click());
+  await page.waitForFunction(()=>document.body.dataset.accent==='auto'&&document.body.style.getPropertyValue('--glass-blur')==='10px');
   await page.locator('#appearanceRemove').evaluate(button=>button.click());
   await page.waitForFunction(()=>!document.body.classList.contains('atlas-photo-background'));
 }

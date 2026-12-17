@@ -1,7 +1,7 @@
 // Start only after every classic module has established its shared bindings.
 // One Atlas in cloud + epoch-gated stale-client protection.
 (async function(){
-  const BUILD='0169r83';
+  const BUILD='0169r84';
   window.ATLAS_BUILD=BUILD;
   const versioned=src=>`${src}${src.includes('?')?'&':'?'}v=${BUILD}`;
 
@@ -54,6 +54,7 @@
   loadStyle('./styles/weather-widget.css');
   loadStyle('./styles/house.css');
   loadStyle('./styles/house-upcoming-scroll.css');
+  loadStyle('./styles/refinement.css');
 
   // Required calendar presentation helpers.
   await loadScript('./js/travel-direction.js','Atlas travel direction marks');

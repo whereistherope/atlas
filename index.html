@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="./atlas-192.png" />
 
 <link rel="stylesheet" href="./styles/tokens.css" />
-<link rel="stylesheet" href="./styles/app.css?v=0169r83" />
+<link rel="stylesheet" href="./styles/app.css?v=0169r84" />
 <link rel="stylesheet" href="./styles/widgets.css" />
 <link rel="stylesheet" href="./styles/map.css" />
 
@@ -85,6 +85,20 @@
               <input id="appearanceImage" type="file" accept="image/*" />
               <button type="button" id="appearanceRemove" hidden>Remove image</button>
               <span id="appearanceStatus" role="status"></span>
+            </div>
+            <button type="button" id="fineTune" aria-expanded="false" aria-controls="appearanceTuning">Fine tune</button>
+            <div id="appearanceTuning" hidden>
+              <label>Glass opacity <input type="range" name="opacity" min="35" max="95" value="62"></label>
+              <label>Glass blur <input type="range" name="blur" min="0" max="24" value="10"></label>
+              <label id="photoDim" hidden>Photo dimming <input type="range" name="dim" min="0" max="80" value="30"></label>
+              <label>Accent <select name="accent">
+                <option value="auto">Automatic</option><option value="sky">Sky</option>
+                <option value="jade">Jade</option><option value="copper">Copper</option>
+              </select></label>
+              <label>Spacing <select name="spacing"><option value="standard">Standard</option><option value="roomy">Roomy</option></select></label>
+              <label>Motion <select name="motion"><option value="system">System</option><option value="reduce">Reduced</option></select></label>
+              <button type="button" id="resetTuning">Reset adjustments</button>
+              <small id="tuningStatus" role="status">Saved on this device</small>
             </div>
             <button class="system-item" id="lockBtn" aria-label="Lock Atlas now">Lock</button>
             <button class="system-item" id="exportBtn">Export data</button>
@@ -168,21 +182,21 @@
 </div>
 <div class="toast" id="toast"></div>
 
-<script src="./js/db.js?v=0169r83" defer></script>
+<script src="./js/db.js?v=0169r84" defer></script>
 <script src="./js/auth.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.111.0" defer></script>
 <script src="./js/cloud-config.js" defer></script>
 <script src="./js/cloud.js" defer></script>
 <script src="./js/cloud-backup.js" defer></script>
-<script src="./js/app.js?v=0169r83" defer></script>
+<script src="./js/app.js?v=0169r84" defer></script>
 <script src="./js/cloud-restore.js" defer></script>
 <script src="./js/relay.js" defer></script>
-<script src="./js/relay-transport.js?v=0169r83" defer></script>
+<script src="./js/relay-transport.js?v=0169r84" defer></script>
 <script src="./js/calendar.js" defer></script>
 <script src="./js/map.js" defer></script>
-<script src="./js/ui.js?v=0169r83" defer></script>
-<script src="./js/widgets.js?v=0169r83" defer></script>
-<script src="./js/bootstrap.js?v=0169r83" defer></script>
+<script src="./js/ui.js?v=0169r84" defer></script>
+<script src="./js/widgets.js?v=0169r84" defer></script>
+<script src="./js/bootstrap.js?v=0169r84" defer></script>
 
 
 
